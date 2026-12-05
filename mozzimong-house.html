@@ -196,8 +196,19 @@
   </script>
   
   <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    window.onerror = (msg, url, line) => {
+      document.getElementById('loading').innerHTML = `<p style="color:red;padding:20px">${msg}<br>Line: ${line}</p>`;
+    };
+    
+    let THREE, OrbitControls;
+    try {
+      THREE = await import('three');
+      const addons = await import('three/addons/controls/OrbitControls.js');
+      OrbitControls = addons.OrbitControls;
+    } catch(e) {
+      document.getElementById('loading').innerHTML = `<p style="color:red;padding:20px">모듈 로드 실패: ${e.message}</p>`;
+      throw e;
+    }
 
     // ══════════════════════════════════════════════════════════════
     // 🎮 슈퍼마리오 3D 월드 스타일 세팅
