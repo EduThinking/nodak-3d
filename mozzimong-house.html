@@ -2,42 +2,65 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>모찌몽네 집 - 3D 프리뷰</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>🍞 모찌몽네 집 - 3D World</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { 
-      font-family: 'Pretendard', system-ui, sans-serif;
+      font-family: system-ui, sans-serif;
       overflow: hidden;
-      background: linear-gradient(180deg, #FFE4B5 0%, #FFECD2 50%, #98D982 100%);
+      background: #1a1a2e;
+      touch-action: none;
     }
-    #canvas { display: block; }
+    #canvas { display: block; width: 100%; height: 100vh; }
     
     #ui {
       position: fixed;
-      top: 20px;
-      left: 20px;
+      top: 16px;
+      left: 16px;
       z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
     
-    .title {
-      background: rgba(255,255,255,0.95);
-      padding: 14px 22px;
-      border-radius: 16px;
-      border: 2px solid #1A1916;
-      box-shadow: 0 4px 0 #1A1916;
-    }
-    .title h1 {
-      font-size: 18px;
-      font-weight: 700;
+    .coin-box {
+      background: linear-gradient(180deg, #FFD700 0%, #FFA500 100%);
+      border: 3px solid #8B4513;
+      border-radius: 8px;
+      padding: 8px 16px;
       display: flex;
       align-items: center;
       gap: 8px;
+      box-shadow: 0 4px 0 #8B4513;
+      font-weight: 900;
+      font-size: 18px;
+      color: #fff;
+      text-shadow: 2px 2px 0 #8B4513;
     }
-    .title p {
-      font-size: 13px;
-      color: #56544D;
-      margin-top: 4px;
+    .coin-box .coin {
+      width: 24px;
+      height: 24px;
+      background: #FFD700;
+      border-radius: 50%;
+      border: 3px solid #DAA520;
+      animation: spin-coin 1s linear infinite;
+    }
+    @keyframes spin-coin {
+      0%, 100% { transform: scaleX(1); }
+      50% { transform: scaleX(0.2); }
+    }
+    
+    .title-box {
+      background: linear-gradient(180deg, #FF6B6B 0%, #EE5A5A 100%);
+      border: 3px solid #8B0000;
+      border-radius: 12px;
+      padding: 10px 20px;
+      box-shadow: 0 4px 0 #8B0000;
+      font-weight: 900;
+      font-size: 20px;
+      color: #fff;
+      text-shadow: 2px 2px 0 #8B0000;
     }
     
     #controls {
@@ -46,85 +69,118 @@
       left: 50%;
       transform: translateX(-50%);
       display: flex;
-      gap: 8px;
+      gap: 10px;
       z-index: 100;
     }
     
-    .btn {
-      background: rgba(255,255,255,0.95);
-      padding: 10px 18px;
-      border-radius: 20px;
-      border: 2px solid #1A1916;
-      font-size: 13px;
-      font-weight: 600;
+    .game-btn {
+      background: linear-gradient(180deg, #4CAF50 0%, #388E3C 100%);
+      border: 3px solid #1B5E20;
+      border-radius: 50px;
+      padding: 12px 24px;
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 1px 1px 0 #1B5E20;
+      box-shadow: 0 4px 0 #1B5E20;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: transform 0.1s;
     }
-    .btn:hover { background: #FFC233; }
-    .btn.active { background: #1A1916; color: #fff; }
-    
-    #info {
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      background: rgba(255,255,255,0.95);
-      padding: 16px 20px;
-      border-radius: 16px;
-      border: 2px solid #1A1916;
-      max-width: 260px;
-      font-size: 13px;
-      line-height: 1.6;
-      color: #56544D;
+    .game-btn:hover { transform: translateY(-2px); }
+    .game-btn:active { 
+      transform: translateY(2px); 
+      box-shadow: 0 2px 0 #1B5E20;
     }
-    #info b { color: #1A1916; }
+    .game-btn.blue {
+      background: linear-gradient(180deg, #2196F3 0%, #1976D2 100%);
+      border-color: #0D47A1;
+      box-shadow: 0 4px 0 #0D47A1;
+    }
+    .game-btn.yellow {
+      background: linear-gradient(180deg, #FFC107 0%, #FFA000 100%);
+      border-color: #FF6F00;
+      box-shadow: 0 4px 0 #FF6F00;
+      color: #5D4037;
+      text-shadow: none;
+    }
     
     #loading {
       position: fixed;
       inset: 0;
-      background: #FFF8E7;
+      background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-direction: column;
-      gap: 20px;
+      gap: 24px;
       z-index: 1000;
       transition: opacity 0.5s;
     }
     #loading.hide { opacity: 0; pointer-events: none; }
     #loading .bread {
-      font-size: 80px;
-      animation: bounce 0.8s ease-in-out infinite;
+      font-size: 100px;
+      animation: jump 0.6s ease-in-out infinite;
+      filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));
     }
-    @keyframes bounce {
-      0%, 100% { transform: translateY(0) rotate(-5deg); }
-      50% { transform: translateY(-20px) rotate(5deg); }
+    @keyframes jump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-30px) scale(1.1); }
+    }
+    #loading p {
+      font-size: 24px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 3px 3px 0 rgba(0,0,0,0.3);
+    }
+    #loading .dots::after {
+      content: '';
+      animation: dots 1.5s infinite;
+    }
+    @keyframes dots {
+      0% { content: ''; }
+      25% { content: '.'; }
+      50% { content: '..'; }
+      75% { content: '...'; }
+    }
+    
+    #hint {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.7);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 14px;
+      animation: fade-hint 3s forwards;
+      animation-delay: 2s;
+    }
+    @keyframes fade-hint {
+      to { opacity: 0; }
     }
   </style>
 </head>
 <body>
   <div id="loading">
     <div class="bread">🍞</div>
-    <p>모찌몽네 집을 짓는 중...</p>
+    <p>WORLD 1-1<br><span class="dots">모찌몽네 집</span></p>
   </div>
   
   <div id="ui">
-    <div class="title">
-      <h1>🍞 모찌몽네 집</h1>
-      <p>노닥빌리지 3D 미니홈피 프리뷰</p>
+    <div class="coin-box">
+      <div class="coin"></div>
+      <span>×99</span>
     </div>
+    <div class="title-box">🍞 모찌몽네 집</div>
   </div>
   
-  <div id="info">
-    <b>🏠 모찌몽네 집</b><br>
-    말랑한 모찌 빵 요정이 사는 따뜻한 집이에요.<br><br>
-    <b>특징:</b> 빵 모양 지붕, 노란 벽, 작은 정원, 귀여운 굴뚝에서 연기가 솔솔~
-  </div>
+  <div id="hint">🎮 드래그로 회전 · 핀치로 확대</div>
   
   <div id="controls">
-    <button class="btn active" onclick="setView('front')">앞에서</button>
-    <button class="btn" onclick="setView('side')">옆에서</button>
-    <button class="btn" onclick="setView('top')">위에서</button>
-    <button class="btn" onclick="setView('free')">자유롭게</button>
+    <button class="game-btn" onclick="bounce()">점프!</button>
+    <button class="game-btn blue" onclick="spin()">회전!</button>
+    <button class="game-btn yellow" onclick="resetCam()">리셋</button>
   </div>
   
   <canvas id="canvas"></canvas>
@@ -142,11 +198,43 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
+    // ══════════════════════════════════════════════════════════════
+    // 🎮 슈퍼마리오 3D 월드 스타일 세팅
+    // ══════════════════════════════════════════════════════════════
+    
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x87CEEB);
+    
+    // 그라데이션 하늘
+    const skyGeo = new THREE.SphereGeometry(100, 32, 32);
+    const skyMat = new THREE.ShaderMaterial({
+      uniforms: {
+        topColor: { value: new THREE.Color(0x87CEEB) },
+        bottomColor: { value: new THREE.Color(0xE0F7FA) },
+      },
+      vertexShader: `
+        varying vec3 vWorldPosition;
+        void main() {
+          vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+          vWorldPosition = worldPosition.xyz;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 topColor;
+        uniform vec3 bottomColor;
+        varying vec3 vWorldPosition;
+        void main() {
+          float h = normalize(vWorldPosition).y;
+          gl_FragColor = vec4(mix(bottomColor, topColor, max(h, 0.0)), 1.0);
+        }
+      `,
+      side: THREE.BackSide
+    });
+    const sky = new THREE.Mesh(skyGeo, skyMat);
+    scene.add(sky);
 
-    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1000);
-    camera.position.set(8, 5, 8);
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(10, 8, 10);
 
     const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('canvas'), antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -154,440 +242,521 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
+    renderer.toneMappingExposure = 1.3;
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.05;
+    controls.dampingFactor = 0.08;
     controls.maxPolarAngle = Math.PI / 2.1;
-    controls.minDistance = 5;
-    controls.maxDistance = 20;
-    controls.target.set(0, 1.5, 0);
+    controls.minDistance = 6;
+    controls.maxDistance = 25;
+    controls.target.set(0, 2, 0);
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.5;
 
-    // Lighting
-    const ambientLight = new THREE.AmbientLight(0xFFF5E6, 0.7);
+    // 🌟 밝고 화사한 조명 (마리오 스타일)
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
     scene.add(ambientLight);
 
-    const sunLight = new THREE.DirectionalLight(0xFFFFFF, 1.2);
-    sunLight.position.set(8, 15, 8);
+    const sunLight = new THREE.DirectionalLight(0xffffff, 1.5);
+    sunLight.position.set(10, 20, 10);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.width = 2048;
     sunLight.shadow.mapSize.height = 2048;
     sunLight.shadow.camera.near = 0.5;
-    sunLight.shadow.camera.far = 40;
-    sunLight.shadow.camera.left = -10;
-    sunLight.shadow.camera.right = 10;
-    sunLight.shadow.camera.top = 10;
-    sunLight.shadow.camera.bottom = -10;
-    sunLight.shadow.bias = -0.001;
+    sunLight.shadow.camera.far = 50;
+    sunLight.shadow.camera.left = -15;
+    sunLight.shadow.camera.right = 15;
+    sunLight.shadow.camera.top = 15;
+    sunLight.shadow.camera.bottom = -15;
     scene.add(sunLight);
 
-    // 따뜻한 보조광
-    const warmLight = new THREE.PointLight(0xFFE4B5, 0.5, 15);
-    warmLight.position.set(-3, 3, 3);
-    scene.add(warmLight);
+    // 보조광
+    const fillLight = new THREE.DirectionalLight(0xFFE4B5, 0.4);
+    fillLight.position.set(-10, 5, -10);
+    scene.add(fillLight);
 
-    // Colors
+    // ══════════════════════════════════════════════════════════════
+    // 🎨 마리오 스타일 색상 팔레트
+    // ══════════════════════════════════════════════════════════════
     const C = {
-      bread: 0xFFC233,       // 빵 노란색 (모찌몽 상징색)
-      breadDark: 0xE5A82A,   // 진한 빵색
-      breadLight: 0xFFD966,  // 연한 빵색
-      cream: 0xFFF5E6,       // 크림색
-      wood: 0x8B6914,        // 나무색
-      woodDark: 0x654321,    // 진한 나무
-      roof: 0xD4956A,        // 지붕 (빵 껍질색)
-      roofDark: 0xB87333,    // 지붕 그림자
-      grass: 0x7CB342,       // 잔디
-      flower: 0xFF6B9D,      // 꽃
-      window: 0xADD8E6,      // 창문
-      smoke: 0xF5F5F5,       // 연기
+      bread: 0xFFB347,       // 빵색
+      breadLight: 0xFFD93D,  // 밝은 빵
+      red: 0xE53935,         // 마리오 레드
+      green: 0x43A047,       // 파이프 그린
+      blue: 0x1E88E5,        // 하늘 블루
+      yellow: 0xFFEB3B,      // 코인 옐로
+      brown: 0x795548,       // 블록 브라운
+      cream: 0xFFF8E1,       // 크림
+      grass: 0x66BB6A,       // 잔디
+      dirt: 0x8D6E63,        // 흙
     };
 
-    // ═══════════════════════════════════════════════════
-    // 🍞 모찌몽네 집 만들기
-    // ═══════════════════════════════════════════════════
-    
+    // 카툰 머티리얼 (광택있고 밝은)
+    const toonMat = (color) => new THREE.MeshToonMaterial({ color });
+    const glossMat = (color) => new THREE.MeshStandardMaterial({ 
+      color, 
+      roughness: 0.3, 
+      metalness: 0.1 
+    });
+
+    // ══════════════════════════════════════════════════════════════
+    // 🏝️ 플로팅 아일랜드 (마리오 갤럭시 스타일)
+    // ══════════════════════════════════════════════════════════════
+    const island = new THREE.Group();
+
+    // 잔디 위
+    const topGeo = new THREE.CylinderGeometry(6, 5.5, 1, 32);
+    const topMat = glossMat(C.grass);
+    const top = new THREE.Mesh(topGeo, topMat);
+    top.position.y = 0;
+    top.receiveShadow = true;
+    island.add(top);
+
+    // 흙 아래
+    const bottomGeo = new THREE.CylinderGeometry(5.5, 3, 3, 32);
+    const bottomMat = glossMat(C.dirt);
+    const bottom = new THREE.Mesh(bottomGeo, bottomMat);
+    bottom.position.y = -2;
+    island.add(bottom);
+
+    // 뿌리/돌
+    for (let i = 0; i < 5; i++) {
+      const rockGeo = new THREE.DodecahedronGeometry(0.4 + Math.random() * 0.3);
+      const rock = new THREE.Mesh(rockGeo, glossMat(0x9E9E9E));
+      const angle = (i / 5) * Math.PI * 2;
+      rock.position.set(
+        Math.cos(angle) * (3 + Math.random()),
+        -3 - Math.random(),
+        Math.sin(angle) * (3 + Math.random())
+      );
+      island.add(rock);
+    }
+
+    scene.add(island);
+
+    // ══════════════════════════════════════════════════════════════
+    // 🏠 모찌몽네 집 (슈퍼마리오 하우스 스타일)
+    // ══════════════════════════════════════════════════════════════
     const house = new THREE.Group();
 
-    // 1. 잔디 마당
-    const yardGeo = new THREE.CircleGeometry(5, 32);
-    const yardMat = new THREE.MeshStandardMaterial({ color: C.grass, roughness: 0.9 });
-    const yard = new THREE.Mesh(yardGeo, yardMat);
-    yard.rotation.x = -Math.PI / 2;
-    yard.receiveShadow = true;
-    house.add(yard);
-
-    // 2. 집 본체 - 둥글둥글한 빵 모양
-    // 메인 몸체 (둥근 박스)
-    const bodyGeo = new THREE.BoxGeometry(3.5, 2.5, 3);
-    const bodyMat = new THREE.MeshStandardMaterial({ 
-      color: C.bread, 
-      roughness: 0.6,
-      metalness: 0.05
-    });
+    // 집 본체 - 둥글고 귀여운 빵집
+    const bodyGeo = new THREE.CapsuleGeometry(1.8, 1.5, 8, 16);
+    const bodyMat = glossMat(C.bread);
     const body = new THREE.Mesh(bodyGeo, bodyMat);
-    body.position.y = 1.25;
+    body.position.y = 2.5;
+    body.scale.set(1.2, 1, 1.2);
     body.castShadow = true;
     body.receiveShadow = true;
     house.add(body);
 
-    // 모서리 둥글게 (기둥들)
-    const cornerGeo = new THREE.CylinderGeometry(0.3, 0.3, 2.5, 16);
-    const corners = [
-      [-1.45, 1.25, -1.2],
-      [1.45, 1.25, -1.2],
-      [-1.45, 1.25, 1.2],
-      [1.45, 1.25, 1.2],
-    ];
-    corners.forEach(([x, y, z]) => {
-      const corner = new THREE.Mesh(cornerGeo, bodyMat);
-      corner.position.set(x, y, z);
-      corner.castShadow = true;
-      house.add(corner);
-    });
-
-    // 3. 지붕 - 빵처럼 볼록한 돔
-    const roofGeo = new THREE.SphereGeometry(2.5, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2);
-    const roofMat = new THREE.MeshStandardMaterial({ 
-      color: C.roof, 
-      roughness: 0.5,
-      metalness: 0.1
-    });
+    // 지붕 - 빵 뚜껑 느낌
+    const roofGeo = new THREE.SphereGeometry(2.3, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+    const roofMat = glossMat(0xD4956A);
     const roof = new THREE.Mesh(roofGeo, roofMat);
-    roof.position.y = 2.5;
-    roof.scale.set(1, 0.6, 0.85);
+    roof.position.y = 3.5;
     roof.castShadow = true;
     house.add(roof);
 
-    // 지붕 무늬 (빵 갈라진 느낌)
-    const crackMat = new THREE.MeshStandardMaterial({ color: C.roofDark, roughness: 0.7 });
-    for (let i = 0; i < 3; i++) {
-      const crackGeo = new THREE.BoxGeometry(0.08, 0.5, 2.2);
-      const crack = new THREE.Mesh(crackGeo, crackMat);
-      crack.position.set(-0.6 + i * 0.6, 3.1, 0);
-      crack.rotation.x = 0.1;
-      house.add(crack);
-    }
+    // 지붕 하이라이트
+    const roofHighlight = new THREE.Mesh(
+      new THREE.SphereGeometry(0.5, 16, 8),
+      new THREE.MeshBasicMaterial({ color: 0xFFE4B5, transparent: true, opacity: 0.6 })
+    );
+    roofHighlight.position.set(-0.8, 4.5, 0.8);
+    roofHighlight.scale.set(1.5, 1, 1);
+    house.add(roofHighlight);
 
-    // 4. 현관문 - 아치형
+    // 문 - 아치형, 귀여운 나무문
     const doorGroup = new THREE.Group();
     
-    // 문 프레임
-    const doorFrameGeo = new THREE.BoxGeometry(1.1, 1.8, 0.15);
-    const doorFrameMat = new THREE.MeshStandardMaterial({ color: C.woodDark });
-    const doorFrame = new THREE.Mesh(doorFrameGeo, doorFrameMat);
-    doorFrame.position.y = 0.9;
+    const doorFrameGeo = new THREE.CapsuleGeometry(0.5, 0.8, 4, 8);
+    const doorFrame = new THREE.Mesh(doorFrameGeo, glossMat(0x5D4037));
+    doorFrame.scale.set(1, 1, 0.3);
     doorGroup.add(doorFrame);
 
-    // 문
-    const doorGeo = new THREE.BoxGeometry(0.9, 1.6, 0.1);
-    const doorMat = new THREE.MeshStandardMaterial({ color: C.wood, roughness: 0.4 });
-    const door = new THREE.Mesh(doorGeo, doorMat);
-    door.position.set(0, 0.85, 0.03);
+    const doorGeo = new THREE.CapsuleGeometry(0.4, 0.6, 4, 8);
+    const door = new THREE.Mesh(doorGeo, glossMat(0x8D6E63));
+    door.scale.set(1, 1, 0.25);
+    door.position.z = 0.08;
     doorGroup.add(door);
 
-    // 문 아치 (위쪽 반원)
-    const archGeo = new THREE.CylinderGeometry(0.55, 0.55, 0.15, 16, 1, false, 0, Math.PI);
-    const arch = new THREE.Mesh(archGeo, doorFrameMat);
-    arch.position.set(0, 1.75, 0);
-    arch.rotation.z = Math.PI / 2;
-    arch.rotation.y = Math.PI / 2;
-    doorGroup.add(arch);
-
-    // 문 손잡이
-    const knobGeo = new THREE.SphereGeometry(0.08, 8, 8);
-    const knobMat = new THREE.MeshStandardMaterial({ color: 0xFFD700, metalness: 0.8, roughness: 0.2 });
-    const knob = new THREE.Mesh(knobGeo, knobMat);
-    knob.position.set(0.3, 0.9, 0.1);
+    // 문 손잡이 (동그란 금색)
+    const knobGeo = new THREE.SphereGeometry(0.08);
+    const knob = new THREE.Mesh(knobGeo, glossMat(0xFFD700));
+    knob.position.set(0.2, 0, 0.2);
     doorGroup.add(knob);
 
-    doorGroup.position.set(0, 0, 1.55);
+    doorGroup.position.set(0, 1.3, 2.1);
     house.add(doorGroup);
 
-    // 5. 창문들
-    function createWindow(x, y, z, rotY = 0) {
+    // 창문들 (동그란 마리오 스타일)
+    function createWindow(x, y, z) {
       const winGroup = new THREE.Group();
       
       // 창틀
-      const frameGeo = new THREE.BoxGeometry(0.8, 0.8, 0.12);
-      const frameMat = new THREE.MeshStandardMaterial({ color: C.cream });
-      const frame = new THREE.Mesh(frameGeo, frameMat);
+      const frameGeo = new THREE.TorusGeometry(0.35, 0.08, 8, 16);
+      const frame = new THREE.Mesh(frameGeo, glossMat(C.cream));
       winGroup.add(frame);
 
       // 유리
-      const glassGeo = new THREE.BoxGeometry(0.65, 0.65, 0.08);
-      const glassMat = new THREE.MeshStandardMaterial({ 
-        color: C.window, 
+      const glassGeo = new THREE.CircleGeometry(0.3, 16);
+      const glass = new THREE.Mesh(glassGeo, new THREE.MeshBasicMaterial({ 
+        color: 0x87CEEB, 
         transparent: true, 
-        opacity: 0.7,
-        emissive: 0xFFE4B5,
-        emissiveIntensity: 0.3
-      });
-      const glass = new THREE.Mesh(glassGeo, glassMat);
-      glass.position.z = 0.03;
+        opacity: 0.7 
+      }));
+      glass.position.z = 0.01;
       winGroup.add(glass);
 
-      // 창문 십자
-      const crossMat = new THREE.MeshStandardMaterial({ color: C.cream });
-      const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.65, 0.09), crossMat);
-      const crossH = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.06, 0.09), crossMat);
+      // 십자 창살
+      const crossMat = glossMat(C.cream);
+      const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.6, 0.05), crossMat);
+      const crossH = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.05, 0.05), crossMat);
       crossV.position.z = 0.05;
       crossH.position.z = 0.05;
       winGroup.add(crossV, crossH);
 
-      // 커튼/덧창
-      const shutterGeo = new THREE.BoxGeometry(0.15, 0.7, 0.05);
-      const shutterMat = new THREE.MeshStandardMaterial({ color: C.breadDark });
-      const shutterL = new THREE.Mesh(shutterGeo, shutterMat);
-      const shutterR = new THREE.Mesh(shutterGeo, shutterMat);
-      shutterL.position.set(-0.42, 0, 0.04);
-      shutterR.position.set(0.42, 0, 0.04);
-      winGroup.add(shutterL, shutterR);
+      // 빛나는 효과
+      const glow = new THREE.Mesh(
+        new THREE.CircleGeometry(0.25, 16),
+        new THREE.MeshBasicMaterial({ color: 0xFFFFAA, transparent: true, opacity: 0.3 })
+      );
+      glow.position.z = 0.02;
+      winGroup.add(glow);
 
       winGroup.position.set(x, y, z);
-      winGroup.rotation.y = rotY;
+      winGroup.lookAt(x * 2, y, z * 2);
       return winGroup;
     }
 
-    // 앞면 창문 2개
-    house.add(createWindow(-1, 1.5, 1.52));
-    house.add(createWindow(1, 1.5, 1.52));
+    house.add(createWindow(-1.5, 2.8, 1.5));
+    house.add(createWindow(1.5, 2.8, 1.5));
+    house.add(createWindow(2.1, 2.8, 0));
+    house.add(createWindow(-2.1, 2.8, 0));
 
-    // 옆면 창문
-    house.add(createWindow(1.78, 1.5, 0, Math.PI / 2));
-    house.add(createWindow(-1.78, 1.5, 0, -Math.PI / 2));
-
-    // 6. 굴뚝
-    const chimneyGroup = new THREE.Group();
-    
-    const chimneyGeo = new THREE.CylinderGeometry(0.25, 0.3, 1.2, 8);
-    const chimneyMat = new THREE.MeshStandardMaterial({ color: 0xB85C38 });
-    const chimney = new THREE.Mesh(chimneyGeo, chimneyMat);
-    chimney.position.y = 0.6;
+    // 굴뚝 (파이프 스타일)
+    const chimneyGeo = new THREE.CylinderGeometry(0.35, 0.4, 1.2, 16);
+    const chimney = new THREE.Mesh(chimneyGeo, glossMat(C.red));
+    chimney.position.set(1, 5, -0.5);
     chimney.castShadow = true;
-    chimneyGroup.add(chimney);
+    house.add(chimney);
 
     // 굴뚝 테두리
-    const chimneyRimGeo = new THREE.TorusGeometry(0.28, 0.06, 8, 16);
-    const chimneyRim = new THREE.Mesh(chimneyRimGeo, chimneyMat);
-    chimneyRim.position.y = 1.2;
+    const chimneyRimGeo = new THREE.TorusGeometry(0.4, 0.1, 8, 16);
+    const chimneyRim = new THREE.Mesh(chimneyRimGeo, glossMat(0xB71C1C));
+    chimneyRim.position.set(1, 5.6, -0.5);
     chimneyRim.rotation.x = Math.PI / 2;
-    chimneyGroup.add(chimneyRim);
+    house.add(chimneyRim);
 
-    chimneyGroup.position.set(0.8, 3.2, -0.5);
-    house.add(chimneyGroup);
-
-    // 연기 파티클
+    // 연기
     const smokeParticles = [];
-    const smokeMat = new THREE.MeshBasicMaterial({ 
-      color: C.smoke, 
-      transparent: true, 
-      opacity: 0.6 
-    });
-
-    for (let i = 0; i < 8; i++) {
-      const smokeGeo = new THREE.SphereGeometry(0.1 + Math.random() * 0.1, 8, 8);
-      const smoke = new THREE.Mesh(smokeGeo, smokeMat.clone());
-      smoke.position.set(0.8, 4.5 + i * 0.3, -0.5);
-      smoke.userData = {
-        baseY: 4.5,
+    for (let i = 0; i < 6; i++) {
+      const smokeGeo = new THREE.SphereGeometry(0.15 + Math.random() * 0.1);
+      const smoke = new THREE.Mesh(smokeGeo, new THREE.MeshBasicMaterial({
+        color: 0xFFFFFF,
+        transparent: true,
+        opacity: 0.7
+      }));
+      smoke.position.set(1, 6 + i * 0.4, -0.5);
+      smoke.userData = { 
+        baseY: 6, 
         offset: Math.random() * Math.PI * 2,
-        speed: 0.3 + Math.random() * 0.3
+        speed: 0.5 + Math.random() * 0.3 
       };
       smokeParticles.push(smoke);
       house.add(smoke);
     }
 
-    // 7. 현관 계단
-    const stepMat = new THREE.MeshStandardMaterial({ color: 0xD4C4A8 });
-    for (let i = 0; i < 2; i++) {
-      const stepGeo = new THREE.BoxGeometry(1.4 - i * 0.2, 0.15, 0.4);
-      const step = new THREE.Mesh(stepGeo, stepMat);
-      step.position.set(0, 0.075 + i * 0.15, 1.9 + i * 0.35);
-      step.receiveShadow = true;
-      step.castShadow = true;
-      house.add(step);
-    }
-
-    // 8. 작은 화분들
-    function createFlowerPot(x, z, flowerColor) {
-      const potGroup = new THREE.Group();
-      
-      // 화분
-      const potGeo = new THREE.CylinderGeometry(0.15, 0.12, 0.2, 8);
-      const potMat = new THREE.MeshStandardMaterial({ color: 0xCD853F });
-      const pot = new THREE.Mesh(potGeo, potMat);
-      pot.position.y = 0.1;
-      potGroup.add(pot);
-
-      // 흙
-      const dirtGeo = new THREE.CylinderGeometry(0.13, 0.13, 0.05, 8);
-      const dirtMat = new THREE.MeshStandardMaterial({ color: 0x5D4037 });
-      const dirt = new THREE.Mesh(dirtGeo, dirtMat);
-      dirt.position.y = 0.19;
-      potGroup.add(dirt);
-
-      // 꽃
-      const flowerMat = new THREE.MeshStandardMaterial({ color: flowerColor });
-      for (let i = 0; i < 5; i++) {
-        const petalGeo = new THREE.SphereGeometry(0.06, 6, 6);
-        const petal = new THREE.Mesh(petalGeo, flowerMat);
-        const angle = (i / 5) * Math.PI * 2;
-        petal.position.set(Math.cos(angle) * 0.05, 0.35, Math.sin(angle) * 0.05);
-        potGroup.add(petal);
-      }
-      
-      // 꽃 중심
-      const centerGeo = new THREE.SphereGeometry(0.04, 6, 6);
-      const centerMat = new THREE.MeshStandardMaterial({ color: 0xFFD700 });
-      const center = new THREE.Mesh(centerGeo, centerMat);
-      center.position.y = 0.35;
-      potGroup.add(center);
-
-      // 줄기
-      const stemGeo = new THREE.CylinderGeometry(0.015, 0.015, 0.15, 4);
-      const stemMat = new THREE.MeshStandardMaterial({ color: 0x228B22 });
-      const stem = new THREE.Mesh(stemGeo, stemMat);
-      stem.position.y = 0.27;
-      potGroup.add(stem);
-
-      potGroup.position.set(x, 0, z);
-      return potGroup;
-    }
-
-    house.add(createFlowerPot(-0.9, 2.3, 0xFF6B9D));
-    house.add(createFlowerPot(0.9, 2.3, 0xFFB347));
-    house.add(createFlowerPot(-2, 0.8, 0x87CEEB));
-    house.add(createFlowerPot(2, 0.8, 0xDDA0DD));
-
-    // 9. 울타리
-    const fenceMat = new THREE.MeshStandardMaterial({ color: C.cream, roughness: 0.6 });
-    
-    function createFenceSection(x, z, rotY) {
-      const fenceGroup = new THREE.Group();
-      
-      // 가로 막대 2개
-      for (let i = 0; i < 2; i++) {
-        const railGeo = new THREE.BoxGeometry(1.5, 0.08, 0.06);
-        const rail = new THREE.Mesh(railGeo, fenceMat);
-        rail.position.y = 0.25 + i * 0.25;
-        rail.castShadow = true;
-        fenceGroup.add(rail);
-      }
-      
-      // 세로 막대들
-      for (let i = 0; i < 4; i++) {
-        const postGeo = new THREE.BoxGeometry(0.06, 0.6, 0.06);
-        const post = new THREE.Mesh(postGeo, fenceMat);
-        post.position.set(-0.6 + i * 0.4, 0.3, 0);
-        post.castShadow = true;
-        fenceGroup.add(post);
-      }
-
-      fenceGroup.position.set(x, 0, z);
-      fenceGroup.rotation.y = rotY;
-      return fenceGroup;
-    }
-
-    // 앞마당 울타리 (문 양쪽)
-    house.add(createFenceSection(-1.5, 2.8, 0));
-    house.add(createFenceSection(1.5, 2.8, 0));
-
-    // 10. 간판
+    // 간판 (? 블록 스타일)
     const signGroup = new THREE.Group();
-    
-    const signBoardGeo = new THREE.BoxGeometry(1.2, 0.5, 0.08);
-    const signBoardMat = new THREE.MeshStandardMaterial({ color: C.cream });
-    const signBoard = new THREE.Mesh(signBoardGeo, signBoardMat);
-    signGroup.add(signBoard);
+    const signGeo = new THREE.BoxGeometry(1.2, 1.2, 0.3);
+    const signMat = glossMat(C.yellow);
+    const sign = new THREE.Mesh(signGeo, signMat);
+    sign.castShadow = true;
+    signGroup.add(sign);
 
-    // 간판 테두리
-    const signFrameGeo = new THREE.BoxGeometry(1.3, 0.6, 0.05);
-    const signFrameMat = new THREE.MeshStandardMaterial({ color: C.wood });
-    const signFrame = new THREE.Mesh(signFrameMat, signFrameMat);
-    signFrame.geometry = signFrameGeo;
-    signFrame.position.z = -0.02;
-    signGroup.add(signFrame);
+    // ? 마크 대신 🍞
+    const signDeco = new THREE.Mesh(
+      new THREE.BoxGeometry(0.8, 0.15, 0.1),
+      glossMat(C.brown)
+    );
+    signDeco.position.z = 0.2;
+    signGroup.add(signDeco);
 
     // 간판 기둥
-    const signPostGeo = new THREE.CylinderGeometry(0.05, 0.05, 1.5, 8);
-    const signPost = new THREE.Mesh(signPostGeo, new THREE.MeshStandardMaterial({ color: C.wood }));
-    signPost.position.set(0, -0.75, 0);
-    signGroup.add(signPost);
+    const poleGeo = new THREE.CylinderGeometry(0.1, 0.1, 2);
+    const pole = new THREE.Mesh(poleGeo, glossMat(C.brown));
+    pole.position.y = -1.5;
+    signGroup.add(pole);
 
-    signGroup.position.set(2.5, 1.2, 1.5);
+    signGroup.position.set(3.5, 2, 1);
     signGroup.rotation.y = -0.3;
     house.add(signGroup);
 
-    // 11. 🍞 모찌몽 캐릭터 (집 앞에)
-    const mozzimongGroup = new THREE.Group();
+    scene.add(house);
+
+    // ══════════════════════════════════════════════════════════════
+    // 🍞 모찌몽 캐릭터 (동글동글 귀여운)
+    // ══════════════════════════════════════════════════════════════
+    const mozzimong = new THREE.Group();
 
     // 몸통 (빵 모양)
-    const mBodyGeo = new THREE.SphereGeometry(0.35, 16, 16);
-    const mBodyMat = new THREE.MeshStandardMaterial({ color: C.bread, roughness: 0.5 });
-    const mBody = new THREE.Mesh(mBodyGeo, mBodyMat);
+    const mBodyGeo = new THREE.SphereGeometry(0.5, 32, 32);
+    const mBody = new THREE.Mesh(mBodyGeo, glossMat(C.breadLight));
     mBody.scale.set(1, 0.85, 0.9);
-    mBody.position.y = 0.35;
     mBody.castShadow = true;
-    mozzimongGroup.add(mBody);
+    mozzimong.add(mBody);
 
-    // 볼터치
-    const cheekGeo = new THREE.CircleGeometry(0.08, 16);
+    // 볼터치 (핑크)
+    const cheekGeo = new THREE.CircleGeometry(0.12, 16);
     const cheekMat = new THREE.MeshBasicMaterial({ color: 0xFFB6C1 });
     const cheekL = new THREE.Mesh(cheekGeo, cheekMat);
     const cheekR = new THREE.Mesh(cheekGeo, cheekMat);
-    cheekL.position.set(-0.2, 0.3, 0.32);
-    cheekR.position.set(0.2, 0.3, 0.32);
-    mozzimongGroup.add(cheekL, cheekR);
+    cheekL.position.set(-0.28, -0.05, 0.42);
+    cheekR.position.set(0.28, -0.05, 0.42);
+    mozzimong.add(cheekL, cheekR);
 
-    // 눈
-    const eyeGeo = new THREE.CircleGeometry(0.04, 8);
-    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1A1916 });
+    // 눈 (반짝반짝)
+    const eyeGeo = new THREE.SphereGeometry(0.08, 16, 16);
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1A1A1A });
     const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
     const eyeR = new THREE.Mesh(eyeGeo, eyeMat);
-    eyeL.position.set(-0.1, 0.4, 0.33);
-    eyeR.position.set(0.1, 0.4, 0.33);
-    mozzimongGroup.add(eyeL, eyeR);
+    eyeL.position.set(-0.15, 0.1, 0.43);
+    eyeR.position.set(0.15, 0.1, 0.43);
+    mozzimong.add(eyeL, eyeR);
+
+    // 눈 하이라이트
+    const eyeHighGeo = new THREE.SphereGeometry(0.03, 8, 8);
+    const eyeHighMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF });
+    const eyeHighL = new THREE.Mesh(eyeHighGeo, eyeHighMat);
+    const eyeHighR = new THREE.Mesh(eyeHighGeo, eyeHighMat);
+    eyeHighL.position.set(-0.13, 0.13, 0.5);
+    eyeHighR.position.set(0.17, 0.13, 0.5);
+    mozzimong.add(eyeHighL, eyeHighR);
 
     // 입 (웃는 호)
-    const smileCurve = new THREE.EllipseCurve(0, 0, 0.08, 0.04, Math.PI, 0, false);
-    const smilePoints = smileCurve.getPoints(16);
-    const smileGeo = new THREE.BufferGeometry().setFromPoints(smilePoints);
-    const smileMat = new THREE.LineBasicMaterial({ color: 0x1A1916, linewidth: 2 });
-    const smile = new THREE.Line(smileGeo, smileMat);
-    smile.position.set(0, 0.28, 0.34);
-    mozzimongGroup.add(smile);
+    const smileGeo = new THREE.TorusGeometry(0.1, 0.02, 8, 16, Math.PI);
+    const smile = new THREE.Mesh(smileGeo, new THREE.MeshBasicMaterial({ color: 0x5D4037 }));
+    smile.position.set(0, -0.1, 0.44);
+    smile.rotation.x = Math.PI;
+    mozzimong.add(smile);
 
-    mozzimongGroup.position.set(0.5, 0, 2.8);
-    house.add(mozzimongGroup);
+    mozzimong.position.set(0, 1.3, 3.2);
+    scene.add(mozzimong);
 
-    scene.add(house);
-
-    // 바닥 (더 넓은 잔디)
-    const groundGeo = new THREE.CircleGeometry(20, 64);
-    const groundMat = new THREE.MeshStandardMaterial({ color: 0x98D982, roughness: 0.9 });
-    const ground = new THREE.Mesh(groundGeo, groundMat);
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -0.01;
-    ground.receiveShadow = true;
-    scene.add(ground);
-
-    // 카메라 뷰 프리셋
-    const views = {
-      front: { pos: [0, 3, 10], target: [0, 1.5, 0] },
-      side: { pos: [10, 3, 0], target: [0, 1.5, 0] },
-      top: { pos: [0, 12, 0.1], target: [0, 0, 0] },
-      free: { pos: [8, 5, 8], target: [0, 1.5, 0] }
-    };
-
-    window.setView = function(name) {
-      const v = views[name];
-      camera.position.set(...v.pos);
-      controls.target.set(...v.target);
+    // ══════════════════════════════════════════════════════════════
+    // 🌳 데코레이션 (마리오 스타일)
+    // ══════════════════════════════════════════════════════════════
+    
+    // 나무들 (동글동글한 마리오 나무)
+    function createTree(x, z, scale = 1) {
+      const tree = new THREE.Group();
       
-      document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
-      event.target.classList.add('active');
+      // 줄기
+      const trunkGeo = new THREE.CylinderGeometry(0.15 * scale, 0.2 * scale, 1 * scale, 8);
+      const trunk = new THREE.Mesh(trunkGeo, glossMat(0x8D6E63));
+      trunk.position.y = 0.5 * scale;
+      trunk.castShadow = true;
+      tree.add(trunk);
+
+      // 나뭇잎 (3단 구체)
+      const leafMat = glossMat(0x66BB6A);
+      const sizes = [0.6, 0.5, 0.35];
+      sizes.forEach((s, i) => {
+        const leafGeo = new THREE.SphereGeometry(s * scale, 16, 16);
+        const leaf = new THREE.Mesh(leafGeo, leafMat);
+        leaf.position.y = (1.2 + i * 0.5) * scale;
+        leaf.castShadow = true;
+        tree.add(leaf);
+      });
+
+      tree.position.set(x, 0.5, z);
+      return tree;
+    }
+
+    scene.add(createTree(-3, -2, 1.2));
+    scene.add(createTree(3.5, -2.5, 0.9));
+    scene.add(createTree(-4, 1, 0.7));
+
+    // 꽃들 (동글동글)
+    function createFlower(x, z, color) {
+      const flower = new THREE.Group();
+      
+      // 꽃잎
+      const petalGeo = new THREE.SphereGeometry(0.12, 8, 8);
+      const petalMat = glossMat(color);
+      for (let i = 0; i < 5; i++) {
+        const petal = new THREE.Mesh(petalGeo, petalMat);
+        const angle = (i / 5) * Math.PI * 2;
+        petal.position.set(Math.cos(angle) * 0.1, 0.4, Math.sin(angle) * 0.1);
+        flower.add(petal);
+      }
+
+      // 중심
+      const center = new THREE.Mesh(
+        new THREE.SphereGeometry(0.08, 8, 8),
+        glossMat(0xFFEB3B)
+      );
+      center.position.y = 0.4;
+      flower.add(center);
+
+      // 줄기
+      const stem = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.03, 0.03, 0.4, 4),
+        glossMat(0x4CAF50)
+      );
+      stem.position.y = 0.2;
+      flower.add(stem);
+
+      flower.position.set(x, 0.5, z);
+      return flower;
+    }
+
+    const flowerColors = [0xFF6B6B, 0xFFB6C1, 0x64B5F6, 0xFFD54F, 0xBA68C8];
+    for (let i = 0; i < 8; i++) {
+      const angle = (i / 8) * Math.PI * 2;
+      const r = 4 + Math.random() * 1.5;
+      scene.add(createFlower(
+        Math.cos(angle) * r,
+        Math.sin(angle) * r,
+        flowerColors[i % flowerColors.length]
+      ));
+    }
+
+    // 코인 (회전하는)
+    const coins = [];
+    function createCoin(x, y, z) {
+      const coinGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.05, 16);
+      const coin = new THREE.Mesh(coinGeo, glossMat(0xFFD700));
+      coin.position.set(x, y, z);
+      coin.rotation.x = Math.PI / 2;
+      coin.userData.baseY = y;
+      coins.push(coin);
+      return coin;
+    }
+
+    scene.add(createCoin(-2, 2.5, 2));
+    scene.add(createCoin(2.5, 3, 0));
+    scene.add(createCoin(0, 3.5, -2));
+
+    // 구름들
+    function createCloud(x, y, z) {
+      const cloud = new THREE.Group();
+      const cloudMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF });
+      
+      const sizes = [0.5, 0.7, 0.5, 0.4];
+      const offsets = [-0.6, 0, 0.5, 1];
+      
+      sizes.forEach((s, i) => {
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(s, 16, 16), cloudMat);
+        puff.position.set(offsets[i], Math.random() * 0.2, 0);
+        cloud.add(puff);
+      });
+
+      cloud.position.set(x, y, z);
+      cloud.userData.baseX = x;
+      return cloud;
+    }
+
+    const clouds = [
+      createCloud(-8, 10, -5),
+      createCloud(10, 12, 3),
+      createCloud(0, 14, -10),
+    ];
+    clouds.forEach(c => scene.add(c));
+
+    // ══════════════════════════════════════════════════════════════
+    // 🎮 인터랙션
+    // ══════════════════════════════════════════════════════════════
+    let bouncing = false;
+    let spinning = false;
+
+    window.bounce = function() {
+      if (bouncing) return;
+      bouncing = true;
+      const startY = mozzimong.position.y;
+      let t = 0;
+      const anim = () => {
+        t += 0.08;
+        mozzimong.position.y = startY + Math.sin(t * Math.PI) * 1.5;
+        mozzimong.rotation.z = Math.sin(t * Math.PI * 2) * 0.2;
+        if (t < 1) requestAnimationFrame(anim);
+        else {
+          mozzimong.position.y = startY;
+          mozzimong.rotation.z = 0;
+          bouncing = false;
+        }
+      };
+      anim();
     };
+
+    window.spin = function() {
+      if (spinning) return;
+      spinning = true;
+      let r = 0;
+      const anim = () => {
+        r += 0.15;
+        house.rotation.y = r;
+        island.rotation.y = r;
+        if (r < Math.PI * 2) requestAnimationFrame(anim);
+        else {
+          house.rotation.y = 0;
+          island.rotation.y = 0;
+          spinning = false;
+        }
+      };
+      anim();
+    };
+
+    window.resetCam = function() {
+      camera.position.set(10, 8, 10);
+      controls.target.set(0, 2, 0);
+    };
+
+    // ══════════════════════════════════════════════════════════════
+    // 🔄 애니메이션 루프
+    // ══════════════════════════════════════════════════════════════
+    let time = 0;
+    
+    function animate() {
+      requestAnimationFrame(animate);
+      time += 0.016;
+
+      // 모찌몽 살랑살랑
+      if (!bouncing) {
+        mozzimong.position.y = 1.3 + Math.sin(time * 3) * 0.08;
+        mozzimong.rotation.y = Math.sin(time * 1.5) * 0.15;
+      }
+
+      // 연기
+      smokeParticles.forEach(smoke => {
+        const d = smoke.userData;
+        const cycle = (time * d.speed + d.offset) % 2;
+        smoke.position.y = d.baseY + cycle;
+        smoke.position.x = 1 + Math.sin(time * 2 + d.offset) * 0.2;
+        smoke.material.opacity = 0.7 - cycle * 0.35;
+        smoke.scale.setScalar(1 + cycle * 0.5);
+      });
+
+      // 코인 회전 & 부유
+      coins.forEach((coin, i) => {
+        coin.rotation.z += 0.05;
+        coin.position.y = coin.userData.baseY + Math.sin(time * 2 + i) * 0.15;
+      });
+
+      // 구름 이동
+      clouds.forEach((cloud, i) => {
+        cloud.position.x = cloud.userData.baseX + Math.sin(time * 0.3 + i) * 2;
+      });
+
+      // 섬 살짝 떠있는 느낌
+      island.position.y = Math.sin(time * 0.8) * 0.1;
+      house.position.y = Math.sin(time * 0.8) * 0.1;
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
 
     // 리사이즈
     window.addEventListener('resize', () => {
@@ -596,33 +765,10 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // 애니메이션
-    let time = 0;
-    function animate() {
-      requestAnimationFrame(animate);
-      time += 0.016;
-
-      // 연기 애니메이션
-      smokeParticles.forEach((smoke, i) => {
-        const d = smoke.userData;
-        smoke.position.y = d.baseY + ((time * d.speed + d.offset) % 2);
-        smoke.position.x = 0.8 + Math.sin(time + d.offset) * 0.15;
-        smoke.material.opacity = 0.6 - ((smoke.position.y - d.baseY) / 2) * 0.5;
-        smoke.scale.setScalar(1 + (smoke.position.y - d.baseY) * 0.3);
-      });
-
-      // 모찌몽 살랑살랑
-      mozzimongGroup.rotation.y = Math.sin(time * 2) * 0.1;
-      mozzimongGroup.position.y = Math.sin(time * 3) * 0.03;
-
-      controls.update();
-      renderer.render(scene, camera);
-    }
-
-    // Start
+    // 시작
     setTimeout(() => {
       document.getElementById('loading').classList.add('hide');
-    }, 1000);
+    }, 1500);
 
     animate();
   </script>
