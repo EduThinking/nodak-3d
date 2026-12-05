@@ -2,546 +2,993 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>노닥빌리지 3D 미니홈피</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>🍞 모찌몽 러너 - Sled Surfers Style</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+  
   <style>
+    :root {
+      --bread: #FFC233;
+      --bread-dark: #E5A020;
+      --sky-top: #1a1a3e;
+      --sky-bottom: #4a3f6b;
+      --snow: #E8F4F8;
+      --accent: #FF6B6B;
+      --coin: #FFD700;
+    }
+    
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { 
-      font-family: 'Pretendard', system-ui, sans-serif;
+    
+    html, body, #root {
+      width: 100%;
+      height: 100%;
       overflow: hidden;
-      background: linear-gradient(180deg, #87CEEB 0%, #E0F4FF 50%, #98D982 100%);
+      font-family: 'Jua', system-ui, sans-serif;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
+      touch-action: none;
     }
-    #canvas { display: block; }
     
-    #ui {
+    #game-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    
+    /* ═══════════════════════════════════════════════════════════
+       HUD - Subway Surfers 스타일
+       ═══════════════════════════════════════════════════════════ */
+    .hud {
       position: fixed;
-      top: 20px;
-      left: 20px;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
       z-index: 100;
-      color: #1A1916;
     }
     
-    .logo {
-      background: rgba(255,255,255,0.95);
-      padding: 12px 20px;
-      border-radius: 16px;
-      border: 2px solid #1A1916;
-      box-shadow: 0 4px 0 #1A1916;
-      font-weight: 900;
-      font-size: 20px;
+    .hud-left, .hud-right {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    .logo i { font-style: normal; font-weight: 400; }
-    .logo i::before {
-      content: "";
-      display: inline-block;
-      width: 8px;
-      height: 8px;
+    
+    .stat-box {
+      background: rgba(0,0,0,0.5);
+      border: 3px solid rgba(255,255,255,0.3);
+      border-radius: 12px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(8px);
+    }
+    
+    .stat-icon {
+      font-size: 24px;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+    }
+    
+    .stat-value {
+      font-size: 22px;
+      font-weight: bold;
+      color: #fff;
+      text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+      min-width: 60px;
+    }
+    
+    .score-box {
+      background: linear-gradient(180deg, var(--accent) 0%, #d35050 100%);
+      border: 3px solid #fff;
+      box-shadow: 0 4px 0 #a03030, 0 6px 12px rgba(0,0,0,0.3);
+    }
+    
+    .coin-box {
+      background: linear-gradient(180deg, var(--coin) 0%, #cc9900 100%);
+      border: 3px solid #fff;
+      box-shadow: 0 4px 0 #996600, 0 6px 12px rgba(0,0,0,0.3);
+    }
+    
+    .coin-icon {
+      width: 28px;
+      height: 28px;
+      background: radial-gradient(circle at 30% 30%, #fff 0%, var(--coin) 50%, #cc9900 100%);
       border-radius: 50%;
-      background: #FFC233;
-      margin: 0 4px;
+      border: 2px solid #996600;
+      animation: coin-spin 1s linear infinite;
     }
     
-    #info {
+    @keyframes coin-spin {
+      0%, 100% { transform: scaleX(1); }
+      50% { transform: scaleX(0.3); }
+    }
+    
+    /* ═══════════════════════════════════════════════════════════
+       메뉴 UI
+       ═══════════════════════════════════════════════════════════ */
+    .menu-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(180deg, rgba(26,26,62,0.9) 0%, rgba(74,63,107,0.95) 100%);
+      z-index: 200;
+      transition: opacity 0.5s, visibility 0.5s;
+    }
+    
+    .menu-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    
+    .game-title {
+      font-size: clamp(36px, 10vw, 72px);
+      color: var(--bread);
+      text-shadow: 
+        4px 4px 0 var(--bread-dark),
+        6px 6px 0 rgba(0,0,0,0.3);
+      margin-bottom: 8px;
+      animation: title-bounce 2s ease-in-out infinite;
+    }
+    
+    @keyframes title-bounce {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    
+    .game-subtitle {
+      font-size: clamp(14px, 4vw, 24px);
+      color: rgba(255,255,255,0.8);
+      margin-bottom: 40px;
+    }
+    
+    .character-preview {
+      width: clamp(120px, 30vw, 200px);
+      height: clamp(120px, 30vw, 200px);
+      background: radial-gradient(circle, var(--bread) 0%, var(--bread-dark) 100%);
+      border-radius: 50%;
+      border: 6px solid #fff;
+      box-shadow: 
+        0 8px 0 var(--bread-dark),
+        0 12px 24px rgba(0,0,0,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(60px, 15vw, 100px);
+      margin-bottom: 40px;
+      animation: char-float 3s ease-in-out infinite;
+    }
+    
+    @keyframes char-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+    
+    .play-btn {
+      background: linear-gradient(180deg, #4CAF50 0%, #388E3C 100%);
+      border: 4px solid #fff;
+      border-radius: 50px;
+      padding: 16px 48px;
+      font-family: inherit;
+      font-size: clamp(20px, 5vw, 32px);
+      font-weight: bold;
+      color: #fff;
+      text-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+      box-shadow: 
+        0 6px 0 #1B5E20,
+        0 10px 20px rgba(0,0,0,0.3);
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s;
+      pointer-events: auto;
+    }
+    
+    .play-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 
+        0 9px 0 #1B5E20,
+        0 14px 28px rgba(0,0,0,0.4);
+    }
+    
+    .play-btn:active {
+      transform: translateY(3px);
+      box-shadow: 
+        0 3px 0 #1B5E20,
+        0 6px 12px rgba(0,0,0,0.3);
+    }
+    
+    /* ═══════════════════════════════════════════════════════════
+       게임오버 UI
+       ═══════════════════════════════════════════════════════════ */
+    .gameover-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.85);
+      z-index: 200;
+      transition: opacity 0.3s;
+    }
+    
+    .gameover-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    
+    .gameover-title {
+      font-size: clamp(32px, 8vw, 56px);
+      color: var(--accent);
+      text-shadow: 3px 3px 0 #800;
+      margin-bottom: 24px;
+    }
+    
+    .gameover-stats {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+    
+    .gameover-stat {
+      background: rgba(255,255,255,0.1);
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 16px;
+      padding: 16px 24px;
+      text-align: center;
+    }
+    
+    .gameover-stat-label {
+      font-size: 14px;
+      color: rgba(255,255,255,0.7);
+      margin-bottom: 4px;
+    }
+    
+    .gameover-stat-value {
+      font-size: 28px;
+      color: #fff;
+    }
+    
+    /* ═══════════════════════════════════════════════════════════
+       컨트롤 힌트
+       ═══════════════════════════════════════════════════════════ */
+    .controls-hint {
       position: fixed;
       bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(255,255,255,0.95);
-      padding: 14px 24px;
+      background: rgba(0,0,0,0.6);
       border-radius: 20px;
-      border: 2px solid #1A1916;
+      padding: 10px 20px;
+      color: rgba(255,255,255,0.8);
       font-size: 14px;
-      text-align: center;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.8;
     }
-    #info b { color: #FFC233; }
     
-    #houseInfo {
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      background: rgba(255,255,255,0.95);
-      padding: 16px 20px;
-      border-radius: 16px;
-      border: 2px solid #1A1916;
-      max-width: 280px;
+    .controls-hint.hidden {
       display: none;
     }
-    #houseInfo.show { display: block; }
-    #houseInfo h3 { font-size: 16px; margin-bottom: 8px; }
-    #houseInfo p { font-size: 13px; color: #56544D; line-height: 1.5; }
-    #houseInfo .avatar {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: #FFC233;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
-    }
     
-    .btn {
-      display: inline-block;
-      margin-top: 10px;
-      padding: 8px 16px;
-      background: #1A1916;
-      color: #fff;
-      border: none;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn:hover { background: #333; }
-    
-    #loading {
+    /* 로딩 */
+    .loading {
       position: fixed;
       inset: 0;
-      background: #E9E6DD;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      flex-direction: column;
-      gap: 20px;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
       z-index: 1000;
       transition: opacity 0.5s;
     }
-    #loading.hide { opacity: 0; pointer-events: none; }
-    #loading .bread {
-      font-size: 60px;
-      animation: bounce 1s ease-in-out infinite;
+    
+    .loading.hidden {
+      opacity: 0;
+      pointer-events: none;
     }
-    @keyframes bounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-15px); }
+    
+    .loading-bread {
+      font-size: 80px;
+      animation: loading-jump 0.6s ease-in-out infinite;
     }
-    #loading p { font-size: 16px; color: #56544D; }
+    
+    @keyframes loading-jump {
+      0%, 100% { transform: translateY(0) rotate(-5deg); }
+      50% { transform: translateY(-25px) rotate(5deg); }
+    }
+    
+    .loading-text {
+      font-size: 24px;
+      color: #fff;
+      margin-top: 20px;
+    }
+    
+    .loading-bar-container {
+      width: 200px;
+      height: 8px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 4px;
+      margin-top: 16px;
+      overflow: hidden;
+    }
+    
+    .loading-bar {
+      height: 100%;
+      background: var(--bread);
+      border-radius: 4px;
+      animation: loading-progress 2s ease-out forwards;
+    }
+    
+    @keyframes loading-progress {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+
+    /* 눈 효과 */
+    .snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+      overflow: hidden;
+    }
+    
+    .snowflake {
+      position: absolute;
+      color: #fff;
+      font-size: 12px;
+      opacity: 0.8;
+      animation: snowfall linear infinite;
+    }
+    
+    @keyframes snowfall {
+      0% { transform: translateY(-10px) rotate(0deg); }
+      100% { transform: translateY(100vh) rotate(360deg); }
+    }
   </style>
 </head>
 <body>
-  <div id="loading">
-    <div class="bread">🍞</div>
-    <p>노닥빌리지 3D를 준비하는 중...</p>
+  <!-- 로딩 화면 -->
+  <div class="loading" id="loading">
+    <div class="loading-bread">🍞</div>
+    <div class="loading-text">로딩 중...</div>
+    <div class="loading-bar-container">
+      <div class="loading-bar"></div>
+    </div>
   </div>
-  
-  <div id="ui">
-    <div class="logo">노닥<i>빌리지</i> 3D</div>
-  </div>
-  
-  <div id="info">
-    <b>🍞</b> 마우스로 드래그해서 둘러보기 · 스크롤로 확대/축소 · 집을 클릭하면 정보가 나와요
-  </div>
-  
-  <div id="houseInfo">
-    <div class="avatar">🍞</div>
-    <h3>모찌몽네 집</h3>
-    <p>말랑한 모찌 빵 요정이 사는 곳이에요. 다정하게 얘기하다가도, 필요할 땐 야무지게 일해요.</p>
-    <button class="btn" onclick="enterHouse()">집 구경하기</button>
-  </div>
-  
-  <canvas id="canvas"></canvas>
 
+  <!-- 눈 효과 -->
+  <div class="snow-container" id="snow"></div>
+
+  <!-- 게임 캔버스 -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- HUD -->
+  <div class="hud" id="hud" style="display: none;">
+    <div class="hud-left">
+      <div class="stat-box score-box">
+        <span class="stat-icon">🏃</span>
+        <span class="stat-value" id="score">0</span>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="stat-box coin-box">
+        <div class="coin-icon"></div>
+        <span class="stat-value" id="coins">0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 메뉴 -->
+  <div class="menu-overlay" id="menu">
+    <div class="game-title">🍞 모찌몽 러너</div>
+    <div class="game-subtitle">Sled Surfers Style Mini-Home</div>
+    <div class="character-preview">🍞</div>
+    <button class="play-btn" id="play-btn">▶ 플레이</button>
+  </div>
+
+  <!-- 게임오버 -->
+  <div class="gameover-overlay hidden" id="gameover">
+    <div class="gameover-title">💥 게임 오버!</div>
+    <div class="gameover-stats">
+      <div class="gameover-stat">
+        <div class="gameover-stat-label">거리</div>
+        <div class="gameover-stat-value" id="final-score">0m</div>
+      </div>
+      <div class="gameover-stat">
+        <div class="gameover-stat-label">코인</div>
+        <div class="gameover-stat-value" id="final-coins">0</div>
+      </div>
+    </div>
+    <button class="play-btn" id="retry-btn">🔄 다시하기</button>
+  </div>
+
+  <!-- 컨트롤 힌트 -->
+  <div class="controls-hint hidden" id="controls-hint">
+    ← → 이동 · ↑ 점프 · ↓ 슬라이드
+  </div>
+
+  <!-- Three.js & 게임 로직 -->
+  <script async src="https://unpkg.com/es-module-shims@1.8.0/dist/es-module-shims.js"></script>
   <script type="importmap">
   {
     "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
     }
   }
   </script>
   
   <script type="module">
     import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-    // Scene setup
+    // ═══════════════════════════════════════════════════════════════════
+    // 🎮 게임 상태
+    // ═══════════════════════════════════════════════════════════════════
+    const STATE = {
+      MENU: 'menu',
+      PLAYING: 'playing',
+      GAMEOVER: 'gameover'
+    };
+
+    let gameState = STATE.MENU;
+    let score = 0;
+    let coins = 0;
+    let speed = 0.3;
+    let lane = 0; // -1, 0, 1
+    let isJumping = false;
+    let isSliding = false;
+    let jumpVelocity = 0;
+
+    // DOM 요소
+    const canvas = document.getElementById('game-canvas');
+    const loading = document.getElementById('loading');
+    const menu = document.getElementById('menu');
+    const hud = document.getElementById('hud');
+    const gameover = document.getElementById('gameover');
+    const controlsHint = document.getElementById('controls-hint');
+    const scoreEl = document.getElementById('score');
+    const coinsEl = document.getElementById('coins');
+    const finalScoreEl = document.getElementById('final-score');
+    const finalCoinsEl = document.getElementById('final-coins');
+
+    // ═══════════════════════════════════════════════════════════════════
+    // 🎨 Three.js 셋업
+    // ═══════════════════════════════════════════════════════════════════
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x87CEEB);
-    scene.fog = new THREE.Fog(0x87CEEB, 30, 80);
+    
+    // 안개 (깊이감)
+    scene.fog = new THREE.Fog(0x4a3f6b, 20, 80);
 
-    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-    camera.position.set(15, 12, 15);
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 5, 10);
+    camera.lookAt(0, 1, -10);
 
-    const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('canvas'), antialias: true });
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
 
-    // Controls
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.05;
-    controls.maxPolarAngle = Math.PI / 2.2;
-    controls.minDistance = 8;
-    controls.maxDistance = 40;
-    controls.target.set(0, 0, 0);
-
-    // Lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+    // 조명
+    const ambientLight = new THREE.AmbientLight(0x6688cc, 0.6);
     scene.add(ambientLight);
 
-    const sunLight = new THREE.DirectionalLight(0xffffff, 1);
+    const sunLight = new THREE.DirectionalLight(0xffffff, 1.2);
     sunLight.position.set(10, 20, 10);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.width = 2048;
     sunLight.shadow.mapSize.height = 2048;
     sunLight.shadow.camera.near = 0.5;
-    sunLight.shadow.camera.far = 50;
-    sunLight.shadow.camera.left = -20;
-    sunLight.shadow.camera.right = 20;
-    sunLight.shadow.camera.top = 20;
-    sunLight.shadow.camera.bottom = -20;
+    sunLight.shadow.camera.far = 100;
+    sunLight.shadow.camera.left = -30;
+    sunLight.shadow.camera.right = 30;
+    sunLight.shadow.camera.top = 30;
+    sunLight.shadow.camera.bottom = -30;
     scene.add(sunLight);
 
-    // Colors
-    const COLORS = {
-      ground: 0x98D982,
-      path: 0xE5D4B3,
-      house: 0xFFC233,
-      roof: 0xB85C38,
-      wood: 0x8B6914,
-      water: 0x4FC3F7,
-      white: 0xFFFFFF,
-      paper: 0xFBF7EE,
-    };
+    // 보조광 (차가운 톤)
+    const fillLight = new THREE.DirectionalLight(0x8899ff, 0.4);
+    fillLight.position.set(-10, 5, -10);
+    scene.add(fillLight);
 
-    // Ground
-    const groundGeo = new THREE.CircleGeometry(40, 64);
-    const groundMat = new THREE.MeshStandardMaterial({ color: COLORS.ground, roughness: 0.9 });
-    const ground = new THREE.Mesh(groundGeo, groundMat);
-    ground.rotation.x = -Math.PI / 2;
-    ground.receiveShadow = true;
-    scene.add(ground);
+    // ═══════════════════════════════════════════════════════════════════
+    // 🏔️ 환경 - 눈 덮인 트랙
+    // ═══════════════════════════════════════════════════════════════════
+    const LANE_WIDTH = 2.5;
+    const TRACK_LENGTH = 200;
 
-    // Village center - 모닥불 자리
-    const fireGroup = new THREE.Group();
-    
-    // 돌 원
-    const stoneGeo = new THREE.CylinderGeometry(2, 2.2, 0.3, 8);
-    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x888888, roughness: 0.8 });
-    const stones = new THREE.Mesh(stoneGeo, stoneMat);
-    stones.position.y = 0.15;
-    stones.receiveShadow = true;
-    fireGroup.add(stones);
+    // 트랙 (눈길)
+    const trackGeo = new THREE.PlaneGeometry(LANE_WIDTH * 5, TRACK_LENGTH);
+    const trackMat = new THREE.MeshStandardMaterial({ 
+      color: 0xE8F4F8,
+      roughness: 0.9,
+      metalness: 0.0
+    });
+    const track = new THREE.Mesh(trackGeo, trackMat);
+    track.rotation.x = -Math.PI / 2;
+    track.position.z = -TRACK_LENGTH / 2 + 10;
+    track.receiveShadow = true;
+    scene.add(track);
 
-    // 모닥불 (간단한 cone)
-    const fireGeo = new THREE.ConeGeometry(0.6, 1.5, 8);
-    const fireMat = new THREE.MeshStandardMaterial({ color: 0xFF6B35, emissive: 0xFF4500, emissiveIntensity: 0.5 });
-    const fire = new THREE.Mesh(fireGeo, fireMat);
-    fire.position.y = 1;
-    fireGroup.add(fire);
-
-    // 불빛
-    const fireLight = new THREE.PointLight(0xFF6B35, 2, 10);
-    fireLight.position.y = 1.5;
-    fireGroup.add(fireLight);
-
-    scene.add(fireGroup);
-
-    // House data - 노닥빌리지 이웃들
-    const houses = [
-      { name: '모찌몽', emoji: '🍞', color: 0xFFC233, desc: '말랑한 모찌 빵 요정. 다정하면서도 야무진 일꾼!' },
-      { name: '뽀야', emoji: '🐣', color: 0xFFE066, desc: '사관학교를 운영하는 귀여운 병아리.' },
-      { name: '피클', emoji: '🥒', color: 0x7CB342, desc: '피클 가게를 운영하는 아삭아삭 상인.' },
-      { name: '별님', emoji: '⭐', color: 0xFFD54F, desc: '반짝반짝 빛나는 별 이웃.' },
-      { name: '구름', emoji: '☁️', color: 0xE3F2FD, desc: '포근포근 구름 이웃.' },
-      { name: '달님', emoji: '🌙', color: 0xB39DDB, desc: '밤마다 빛나는 달 이웃.' },
-    ];
-
-    const houseObjects = [];
-
-    function createHouse(data, index) {
-      const group = new THREE.Group();
-      const angle = (index / houses.length) * Math.PI * 2;
-      const radius = 8;
-      
-      group.position.x = Math.cos(angle) * radius;
-      group.position.z = Math.sin(angle) * radius;
-      group.rotation.y = -angle + Math.PI;
-
-      // 집 본체 (둥근 사각형 느낌)
-      const houseGeo = new THREE.BoxGeometry(2.5, 2.2, 2.5);
-      const houseMat = new THREE.MeshStandardMaterial({ color: data.color, roughness: 0.5 });
-      const house = new THREE.Mesh(houseGeo, houseMat);
-      house.position.y = 1.1;
-      house.castShadow = true;
-      house.receiveShadow = true;
-      group.add(house);
-
-      // 지붕
-      const roofGeo = new THREE.ConeGeometry(2, 1.5, 4);
-      const roofMat = new THREE.MeshStandardMaterial({ color: COLORS.roof, roughness: 0.6 });
-      const roof = new THREE.Mesh(roofGeo, roofMat);
-      roof.position.y = 2.95;
-      roof.rotation.y = Math.PI / 4;
-      roof.castShadow = true;
-      group.add(roof);
-
-      // 문
-      const doorGeo = new THREE.BoxGeometry(0.6, 1, 0.1);
-      const doorMat = new THREE.MeshStandardMaterial({ color: COLORS.wood });
-      const door = new THREE.Mesh(doorGeo, doorMat);
-      door.position.set(0, 0.5, 1.26);
-      group.add(door);
-
-      // 창문
-      const windowGeo = new THREE.BoxGeometry(0.5, 0.5, 0.1);
-      const windowMat = new THREE.MeshStandardMaterial({ color: 0x87CEEB, emissive: 0x87CEEB, emissiveIntensity: 0.3 });
-      const window1 = new THREE.Mesh(windowGeo, windowMat);
-      window1.position.set(0.7, 1.3, 1.26);
-      group.add(window1);
-      
-      const window2 = new THREE.Mesh(windowGeo, windowMat);
-      window2.position.set(-0.7, 1.3, 1.26);
-      group.add(window2);
-
-      // 굴뚝
-      const chimneyGeo = new THREE.CylinderGeometry(0.2, 0.25, 0.8, 8);
-      const chimneyMat = new THREE.MeshStandardMaterial({ color: 0x795548 });
-      const chimney = new THREE.Mesh(chimneyGeo, chimneyMat);
-      chimney.position.set(0.6, 3.5, 0);
-      chimney.castShadow = true;
-      group.add(chimney);
-
-      // 작은 울타리
-      const fenceGeo = new THREE.BoxGeometry(3, 0.4, 0.1);
-      const fenceMat = new THREE.MeshStandardMaterial({ color: COLORS.wood });
-      
-      const fence1 = new THREE.Mesh(fenceGeo, fenceMat);
-      fence1.position.set(0, 0.2, 2);
-      fence1.castShadow = true;
-      group.add(fence1);
-
-      // 마당 잔디 (약간 더 진한 색)
-      const yardGeo = new THREE.CircleGeometry(2, 16);
-      const yardMat = new THREE.MeshStandardMaterial({ color: 0x7CB342 });
-      const yard = new THREE.Mesh(yardGeo, yardMat);
-      yard.rotation.x = -Math.PI / 2;
-      yard.position.y = 0.01;
-      group.add(yard);
-
-      // Store house data for raycasting
-      group.userData = { 
-        type: 'house', 
-        name: data.name, 
-        emoji: data.emoji,
-        desc: data.desc,
-        mainMesh: house 
-      };
-      
-      houseObjects.push(group);
-      scene.add(group);
-      
-      return group;
+    // 레인 구분선
+    for (let i = -1; i <= 1; i++) {
+      const lineGeo = new THREE.PlaneGeometry(0.1, TRACK_LENGTH);
+      const lineMat = new THREE.MeshBasicMaterial({ color: 0xaaddff, transparent: true, opacity: 0.5 });
+      const line = new THREE.Mesh(lineGeo, lineMat);
+      line.rotation.x = -Math.PI / 2;
+      line.position.set(i * LANE_WIDTH + LANE_WIDTH / 2, 0.01, -TRACK_LENGTH / 2 + 10);
+      scene.add(line);
     }
 
-    houses.forEach((h, i) => createHouse(h, i));
-
-    // 나무들 (마을 주변)
-    function createTree(x, z, scale = 1) {
-      const group = new THREE.Group();
+    // 사이드 나무들
+    const trees = [];
+    function createTree(x, z) {
+      const tree = new THREE.Group();
       
       // 줄기
-      const trunkGeo = new THREE.CylinderGeometry(0.15 * scale, 0.2 * scale, 1.5 * scale, 8);
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x8B4513 });
+      const trunkGeo = new THREE.CylinderGeometry(0.2, 0.3, 1.5, 8);
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5D4037 });
       const trunk = new THREE.Mesh(trunkGeo, trunkMat);
-      trunk.position.y = 0.75 * scale;
+      trunk.position.y = 0.75;
       trunk.castShadow = true;
-      group.add(trunk);
+      tree.add(trunk);
 
-      // 나뭇잎 (여러 층)
-      const leafMat = new THREE.MeshStandardMaterial({ color: 0x228B22 });
+      // 눈 덮인 나뭇잎 (3단)
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x2E7D32 });
+      const snowMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF });
       
       for (let i = 0; i < 3; i++) {
-        const leafGeo = new THREE.ConeGeometry((1 - i * 0.2) * scale, 1.2 * scale, 8);
+        const size = 1.2 - i * 0.3;
+        const leafGeo = new THREE.ConeGeometry(size, 1.5, 8);
         const leaf = new THREE.Mesh(leafGeo, leafMat);
-        leaf.position.y = (1.8 + i * 0.7) * scale;
+        leaf.position.y = 2 + i * 1;
         leaf.castShadow = true;
-        group.add(leaf);
+        tree.add(leaf);
+        
+        // 눈 캡
+        const snowGeo = new THREE.ConeGeometry(size * 0.7, 0.3, 8);
+        const snow = new THREE.Mesh(snowGeo, snowMat);
+        snow.position.y = 2.5 + i * 1;
+        tree.add(snow);
       }
 
-      group.position.set(x, 0, z);
-      scene.add(group);
+      tree.position.set(x, 0, z);
+      tree.userData.baseZ = z;
+      return tree;
     }
 
     // 나무 배치
-    for (let i = 0; i < 20; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const radius = 15 + Math.random() * 15;
-      const scale = 0.8 + Math.random() * 0.6;
-      createTree(Math.cos(angle) * radius, Math.sin(angle) * radius, scale);
-    }
-
-    // 작은 연못
-    const pondGeo = new THREE.CircleGeometry(3, 32);
-    const pondMat = new THREE.MeshStandardMaterial({ 
-      color: COLORS.water, 
-      transparent: true, 
-      opacity: 0.8,
-      roughness: 0.1 
-    });
-    const pond = new THREE.Mesh(pondGeo, pondMat);
-    pond.rotation.x = -Math.PI / 2;
-    pond.position.set(-12, 0.02, 5);
-    scene.add(pond);
-
-    // 오솔길 (모닥불에서 각 집으로)
-    function createPath(startAngle, endAngle, innerR, outerR) {
-      const pathGeo = new THREE.RingGeometry(innerR, outerR, 32, 1, startAngle, endAngle - startAngle);
-      const pathMat = new THREE.MeshStandardMaterial({ color: COLORS.path, roughness: 0.9 });
-      const path = new THREE.Mesh(pathGeo, pathMat);
-      path.rotation.x = -Math.PI / 2;
-      path.position.y = 0.01;
-      scene.add(path);
-    }
-
-    // 중앙 원형 길
-    createPath(0, Math.PI * 2, 2.5, 3.5);
-
-    // 꽃들 (랜덤 배치)
-    function createFlower(x, z) {
-      const group = new THREE.Group();
-      
-      // 꽃잎
-      const petalGeo = new THREE.SphereGeometry(0.1, 8, 8);
-      const colors = [0xFF6B6B, 0xFFE66D, 0x4ECDC4, 0xFF9FF3, 0xFFA502];
-      const petalMat = new THREE.MeshStandardMaterial({ color: colors[Math.floor(Math.random() * colors.length)] });
-      
-      for (let i = 0; i < 5; i++) {
-        const petal = new THREE.Mesh(petalGeo, petalMat);
-        const angle = (i / 5) * Math.PI * 2;
-        petal.position.set(Math.cos(angle) * 0.08, 0.3, Math.sin(angle) * 0.08);
-        group.add(petal);
-      }
-
-      // 중심
-      const centerGeo = new THREE.SphereGeometry(0.06, 8, 8);
-      const centerMat = new THREE.MeshStandardMaterial({ color: 0xFFD700 });
-      const center = new THREE.Mesh(centerGeo, centerMat);
-      center.position.y = 0.3;
-      group.add(center);
-
-      // 줄기
-      const stemGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.3, 4);
-      const stemMat = new THREE.MeshStandardMaterial({ color: 0x228B22 });
-      const stem = new THREE.Mesh(stemGeo, stemMat);
-      stem.position.y = 0.15;
-      group.add(stem);
-
-      group.position.set(x, 0, z);
-      scene.add(group);
-    }
-
-    // 꽃 배치
     for (let i = 0; i < 40; i++) {
-      const angle = Math.random() * Math.PI * 2;
-      const radius = 4 + Math.random() * 20;
-      createFlower(Math.cos(angle) * radius, Math.sin(angle) * radius);
+      const side = i % 2 === 0 ? -1 : 1;
+      const tree = createTree(
+        side * (8 + Math.random() * 4),
+        -i * 10 - Math.random() * 5
+      );
+      trees.push(tree);
+      scene.add(tree);
     }
 
-    // 구름 (하늘에 떠다니는)
-    function createCloud(x, y, z) {
-      const group = new THREE.Group();
-      const cloudMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.9 });
+    // ═══════════════════════════════════════════════════════════════════
+    // 🍞 모찌몽 캐릭터 (썰매 타는)
+    // ═══════════════════════════════════════════════════════════════════
+    const player = new THREE.Group();
+
+    // 썰매
+    const sledGeo = new THREE.BoxGeometry(1.2, 0.15, 2);
+    const sledMat = new THREE.MeshStandardMaterial({ color: 0xD32F2F, roughness: 0.3 });
+    const sled = new THREE.Mesh(sledGeo, sledMat);
+    sled.position.y = 0.1;
+    sled.castShadow = true;
+    player.add(sled);
+
+    // 썰매 날
+    const runnerGeo = new THREE.BoxGeometry(0.08, 0.1, 2.2);
+    const runnerMat = new THREE.MeshStandardMaterial({ color: 0x424242, metalness: 0.8, roughness: 0.2 });
+    const runnerL = new THREE.Mesh(runnerGeo, runnerMat);
+    const runnerR = new THREE.Mesh(runnerGeo, runnerMat);
+    runnerL.position.set(-0.5, 0.02, 0);
+    runnerR.position.set(0.5, 0.02, 0);
+    player.add(runnerL, runnerR);
+
+    // 모찌몽 몸통
+    const bodyGeo = new THREE.SphereGeometry(0.6, 32, 32);
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xFFC233, roughness: 0.4 });
+    const body = new THREE.Mesh(bodyGeo, bodyMat);
+    body.scale.set(1, 0.9, 0.85);
+    body.position.y = 0.8;
+    body.castShadow = true;
+    player.add(body);
+
+    // 볼터치
+    const cheekGeo = new THREE.CircleGeometry(0.12, 16);
+    const cheekMat = new THREE.MeshBasicMaterial({ color: 0xFFB6C1 });
+    const cheekL = new THREE.Mesh(cheekGeo, cheekMat);
+    const cheekR = new THREE.Mesh(cheekGeo, cheekMat);
+    cheekL.position.set(-0.35, 0.7, 0.52);
+    cheekR.position.set(0.35, 0.7, 0.52);
+    player.add(cheekL, cheekR);
+
+    // 눈
+    const eyeGeo = new THREE.SphereGeometry(0.08, 16, 16);
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x1A1A1A });
+    const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
+    const eyeR = new THREE.Mesh(eyeGeo, eyeMat);
+    eyeL.position.set(-0.18, 0.9, 0.52);
+    eyeR.position.set(0.18, 0.9, 0.52);
+    player.add(eyeL, eyeR);
+
+    // 눈 하이라이트
+    const eyeHighGeo = new THREE.SphereGeometry(0.03, 8, 8);
+    const eyeHighMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF });
+    const eyeHighL = new THREE.Mesh(eyeHighGeo, eyeHighMat);
+    const eyeHighR = new THREE.Mesh(eyeHighGeo, eyeHighMat);
+    eyeHighL.position.set(-0.15, 0.93, 0.58);
+    eyeHighR.position.set(0.21, 0.93, 0.58);
+    player.add(eyeHighL, eyeHighR);
+
+    // 머플러
+    const scarfGeo = new THREE.TorusGeometry(0.45, 0.1, 8, 16);
+    const scarfMat = new THREE.MeshStandardMaterial({ color: 0x1976D2 });
+    const scarf = new THREE.Mesh(scarfGeo, scarfMat);
+    scarf.position.y = 0.5;
+    scarf.rotation.x = Math.PI / 2;
+    player.add(scarf);
+
+    player.position.set(0, 0, 5);
+    scene.add(player);
+
+    // ═══════════════════════════════════════════════════════════════════
+    // 🪙 코인 & 장애물
+    // ═══════════════════════════════════════════════════════════════════
+    const coinObjects = [];
+    const obstacles = [];
+
+    function createCoin(x, z) {
+      const coinGeo = new THREE.CylinderGeometry(0.3, 0.3, 0.08, 16);
+      const coinMat = new THREE.MeshStandardMaterial({ 
+        color: 0xFFD700, 
+        metalness: 0.8, 
+        roughness: 0.2,
+        emissive: 0xFFD700,
+        emissiveIntensity: 0.3
+      });
+      const coin = new THREE.Mesh(coinGeo, coinMat);
+      coin.rotation.x = Math.PI / 2;
+      coin.position.set(x, 1.2, z);
+      coin.userData.baseZ = z;
+      coin.userData.collected = false;
+      return coin;
+    }
+
+    function createObstacle(x, z, type = 'rock') {
+      let obstacle;
       
-      for (let i = 0; i < 5; i++) {
-        const cloudGeo = new THREE.SphereGeometry(0.5 + Math.random() * 0.5, 8, 8);
-        const cloud = new THREE.Mesh(cloudGeo, cloudMat);
-        cloud.position.set(Math.random() * 2 - 1, Math.random() * 0.3, Math.random() * 1 - 0.5);
-        group.add(cloud);
+      if (type === 'rock') {
+        const rockGeo = new THREE.DodecahedronGeometry(0.8);
+        const rockMat = new THREE.MeshStandardMaterial({ color: 0x757575, roughness: 0.9 });
+        obstacle = new THREE.Mesh(rockGeo, rockMat);
+        obstacle.scale.set(1, 0.7, 1);
+      } else if (type === 'snowman') {
+        obstacle = new THREE.Group();
+        const snowMat = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.8 });
+        
+        // 몸
+        const body1 = new THREE.Mesh(new THREE.SphereGeometry(0.6, 16, 16), snowMat);
+        body1.position.y = 0.6;
+        obstacle.add(body1);
+        
+        const body2 = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 16), snowMat);
+        body2.position.y = 1.4;
+        obstacle.add(body2);
+        
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 16), snowMat);
+        head.position.y = 2;
+        obstacle.add(head);
+        
+        // 모자
+        const hatGeo = new THREE.CylinderGeometry(0.2, 0.25, 0.4, 8);
+        const hatMat = new THREE.MeshStandardMaterial({ color: 0x1A1A1A });
+        const hat = new THREE.Mesh(hatGeo, hatMat);
+        hat.position.y = 2.4;
+        obstacle.add(hat);
+      } else if (type === 'barrier') {
+        obstacle = new THREE.Group();
+        const woodMat = new THREE.MeshStandardMaterial({ color: 0x8D6E63 });
+        
+        // 기둥
+        const post1 = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.5, 8), woodMat);
+        post1.position.set(-0.8, 0.75, 0);
+        obstacle.add(post1);
+        
+        const post2 = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 1.5, 8), woodMat);
+        post2.position.set(0.8, 0.75, 0);
+        obstacle.add(post2);
+        
+        // 가로대
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(2, 0.15, 0.1), new THREE.MeshStandardMaterial({ color: 0xFFEB3B }));
+        bar.position.y = 1;
+        obstacle.add(bar);
       }
 
-      group.position.set(x, y, z);
-      group.userData.speed = 0.005 + Math.random() * 0.01;
-      scene.add(group);
-      return group;
+      obstacle.position.set(x, 0, z);
+      obstacle.userData.baseZ = z;
+      obstacle.userData.type = type;
+      obstacle.castShadow = true;
+      return obstacle;
     }
 
-    const clouds = [];
-    for (let i = 0; i < 8; i++) {
-      clouds.push(createCloud(
-        Math.random() * 60 - 30,
-        15 + Math.random() * 5,
-        Math.random() * 60 - 30
-      ));
-    }
+    // 초기 코인/장애물 생성
+    function spawnObjects() {
+      // 기존 제거
+      coinObjects.forEach(c => scene.remove(c));
+      obstacles.forEach(o => scene.remove(o));
+      coinObjects.length = 0;
+      obstacles.length = 0;
 
-    // Raycaster for clicking
-    const raycaster = new THREE.Raycaster();
-    const mouse = new THREE.Vector2();
-    const houseInfoEl = document.getElementById('houseInfo');
+      for (let i = 0; i < 50; i++) {
+        const z = -20 - i * 15;
+        const laneIndex = Math.floor(Math.random() * 3) - 1;
+        const x = laneIndex * LANE_WIDTH;
 
-    function onMouseClick(event) {
-      mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
-      mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
-
-      raycaster.setFromCamera(mouse, camera);
-      
-      const intersects = raycaster.intersectObjects(scene.children, true);
-      
-      let clickedHouse = null;
-      for (const intersect of intersects) {
-        let obj = intersect.object;
-        while (obj.parent && !obj.userData.type) {
-          obj = obj.parent;
+        if (Math.random() > 0.4) {
+          // 코인 (3개 연속)
+          for (let j = 0; j < 3; j++) {
+            const coin = createCoin(x, z - j * 1.5);
+            coinObjects.push(coin);
+            scene.add(coin);
+          }
+        } else {
+          // 장애물
+          const types = ['rock', 'snowman', 'barrier'];
+          const type = types[Math.floor(Math.random() * types.length)];
+          const obstacle = createObstacle(x, z, type);
+          obstacles.push(obstacle);
+          scene.add(obstacle);
         }
-        if (obj.userData.type === 'house') {
-          clickedHouse = obj.userData;
-          break;
+      }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // 🎮 게임 로직
+    // ═══════════════════════════════════════════════════════════════════
+    function startGame() {
+      gameState = STATE.PLAYING;
+      score = 0;
+      coins = 0;
+      speed = 0.3;
+      lane = 0;
+      player.position.set(0, 0, 5);
+      
+      menu.classList.add('hidden');
+      gameover.classList.add('hidden');
+      hud.style.display = 'flex';
+      controlsHint.classList.remove('hidden');
+      
+      setTimeout(() => controlsHint.classList.add('hidden'), 5000);
+      
+      spawnObjects();
+    }
+
+    function endGame() {
+      gameState = STATE.GAMEOVER;
+      hud.style.display = 'none';
+      gameover.classList.remove('hidden');
+      finalScoreEl.textContent = Math.floor(score) + 'm';
+      finalCoinsEl.textContent = coins;
+    }
+
+    function updateGame() {
+      if (gameState !== STATE.PLAYING) return;
+
+      // 속도 증가
+      speed = Math.min(speed + 0.0001, 0.8);
+      
+      // 점수 증가
+      score += speed * 2;
+      scoreEl.textContent = Math.floor(score);
+
+      // 플레이어 레인 이동
+      const targetX = lane * LANE_WIDTH;
+      player.position.x += (targetX - player.position.x) * 0.15;
+
+      // 점프
+      if (isJumping) {
+        player.position.y += jumpVelocity;
+        jumpVelocity -= 0.015;
+        
+        if (player.position.y <= 0) {
+          player.position.y = 0;
+          isJumping = false;
+          jumpVelocity = 0;
         }
       }
 
-      if (clickedHouse) {
-        houseInfoEl.querySelector('.avatar').textContent = clickedHouse.emoji;
-        houseInfoEl.querySelector('h3').textContent = `${clickedHouse.name}네 집`;
-        houseInfoEl.querySelector('p').textContent = clickedHouse.desc;
-        houseInfoEl.classList.add('show');
+      // 슬라이드
+      if (isSliding) {
+        player.scale.y = 0.5;
+        player.position.y = -0.3;
+      } else if (!isJumping) {
+        player.scale.y = 1;
+        player.position.y = 0;
+      }
+
+      // 나무 이동
+      trees.forEach(tree => {
+        tree.position.z += speed;
+        if (tree.position.z > 20) {
+          tree.position.z = tree.userData.baseZ;
+        }
+      });
+
+      // 코인 이동 & 수집
+      coinObjects.forEach(coin => {
+        coin.position.z += speed;
+        coin.rotation.y += 0.1;
+
+        if (!coin.userData.collected) {
+          const dx = Math.abs(coin.position.x - player.position.x);
+          const dy = Math.abs(coin.position.y - player.position.y - 0.8);
+          const dz = Math.abs(coin.position.z - player.position.z);
+
+          if (dx < 1 && dy < 1 && dz < 1.5) {
+            coin.userData.collected = true;
+            coin.visible = false;
+            coins++;
+            coinsEl.textContent = coins;
+          }
+        }
+
+        if (coin.position.z > 15) {
+          coin.position.z = coin.userData.baseZ;
+          coin.userData.collected = false;
+          coin.visible = true;
+        }
+      });
+
+      // 장애물 이동 & 충돌
+      obstacles.forEach(obstacle => {
+        obstacle.position.z += speed;
+
+        const dx = Math.abs(obstacle.position.x - player.position.x);
+        const dz = Math.abs(obstacle.position.z - player.position.z);
+
+        // 충돌 판정 (슬라이드 중이면 barrier 통과)
+        let canPass = false;
+        if (isSliding && obstacle.userData.type === 'barrier') canPass = true;
+        if (isJumping && player.position.y > 1) canPass = true;
+
+        if (dx < 1 && dz < 1 && !canPass) {
+          endGame();
+        }
+
+        if (obstacle.position.z > 15) {
+          obstacle.position.z = obstacle.userData.baseZ;
+        }
+      });
+
+      // 카메라 추적
+      camera.position.x = player.position.x * 0.3;
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // 🕹️ 입력 처리
+    // ═══════════════════════════════════════════════════════════════════
+    document.addEventListener('keydown', (e) => {
+      if (gameState !== STATE.PLAYING) return;
+
+      if (e.key === 'ArrowLeft' && lane > -1) lane--;
+      if (e.key === 'ArrowRight' && lane < 1) lane++;
+      if (e.key === 'ArrowUp' && !isJumping) {
+        isJumping = true;
+        jumpVelocity = 0.25;
+      }
+      if (e.key === 'ArrowDown') isSliding = true;
+    });
+
+    document.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowDown') isSliding = false;
+    });
+
+    // 터치/스와이프
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    canvas.addEventListener('touchstart', (e) => {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    });
+
+    canvas.addEventListener('touchend', (e) => {
+      if (gameState !== STATE.PLAYING) return;
+
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+
+      if (Math.abs(dx) > Math.abs(dy)) {
+        // 좌우 스와이프
+        if (dx > 50 && lane < 1) lane++;
+        if (dx < -50 && lane > -1) lane--;
       } else {
-        houseInfoEl.classList.remove('show');
+        // 상하 스와이프
+        if (dy < -50 && !isJumping) {
+          isJumping = true;
+          jumpVelocity = 0.25;
+        }
+        if (dy > 50) {
+          isSliding = true;
+          setTimeout(() => isSliding = false, 500);
+        }
       }
+    });
+
+    // 버튼 이벤트
+    document.getElementById('play-btn').addEventListener('click', startGame);
+    document.getElementById('retry-btn').addEventListener('click', startGame);
+
+    // ═══════════════════════════════════════════════════════════════════
+    // 🔄 게임 루프
+    // ═══════════════════════════════════════════════════════════════════
+    let time = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      time += 0.016;
+
+      updateGame();
+
+      // 플레이어 애니메이션
+      if (gameState === STATE.PLAYING && !isJumping) {
+        player.rotation.z = Math.sin(time * 15) * 0.03;
+      }
+
+      // 코인 반짝임
+      coinObjects.forEach((coin, i) => {
+        coin.position.y = 1.2 + Math.sin(time * 3 + i) * 0.1;
+      });
+
+      renderer.render(scene, camera);
     }
 
-    window.addEventListener('click', onMouseClick);
-
-    // Enter house function
-    window.enterHouse = function() {
-      alert('집 내부는 아직 공사 중이에요! 🏗️');
-    };
-
-    // Window resize
+    // 리사이즈
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // Animation
-    let time = 0;
-    function animate() {
-      requestAnimationFrame(animate);
-      time += 0.016;
-
-      // 모닥불 애니메이션
-      fire.scale.y = 1 + Math.sin(time * 5) * 0.1;
-      fire.scale.x = 1 + Math.cos(time * 3) * 0.05;
-      fireLight.intensity = 2 + Math.sin(time * 8) * 0.5;
-
-      // 구름 움직임
-      clouds.forEach(cloud => {
-        cloud.position.x += cloud.userData.speed;
-        if (cloud.position.x > 35) cloud.position.x = -35;
-      });
-
-      controls.update();
-      renderer.render(scene, camera);
+    // 눈 효과 생성
+    function createSnowflakes() {
+      const container = document.getElementById('snow');
+      for (let i = 0; i < 50; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'snowflake';
+        flake.textContent = '❄';
+        flake.style.left = Math.random() * 100 + '%';
+        flake.style.animationDuration = (3 + Math.random() * 4) + 's';
+        flake.style.animationDelay = Math.random() * 5 + 's';
+        flake.style.fontSize = (8 + Math.random() * 12) + 'px';
+        container.appendChild(flake);
+      }
     }
 
-    // Start
+    // 초기화
+    createSnowflakes();
+    
     setTimeout(() => {
-      document.getElementById('loading').classList.add('hide');
-    }, 1500);
+      loading.classList.add('hidden');
+    }, 2000);
 
     animate();
   </script>
